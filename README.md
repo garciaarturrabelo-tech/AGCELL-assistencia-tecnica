@@ -58,3 +58,13 @@ on conflict (id) do nothing;
 ```
 
 Os produtos que já estavam no `localStorage` de um navegador não são transferidos automaticamente; após configurar a tabela, confira o catálogo e ajuste os dados pelo painel. A chave Publishable usada no site é destinada ao navegador. Não coloque uma chave `service_role` no código.
+
+## Upload de imagens pelo painel
+
+No Supabase:
+
+1. Em **Storage**, crie um bucket público chamado `product-images`.
+2. Na área de políticas do bucket, permita leitura pública dos arquivos.
+3. Permita upload, atualização e exclusão no bucket apenas para usuários autenticados.
+
+Depois disso, use o botão **Escolher arquivo** no formulário de produto. JPG, PNG e WebP são aceitos, com tamanho máximo de 5 MB. Não é necessário informar uma URL da imagem.
