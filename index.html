@@ -158,4 +158,20 @@
     document.getElementById('product-form').addEventListener('submit',e=>{
       e.preventDefault();
       const id=document.getElementById('prod-id').value;
-      const data={id:id||String(Date.now()),name:document.getElementById('prod-name').value.trim(),category:document.getElementById('prod-category').value,price:Number(document.getElementById('prod-price').value),image:document.getElementById('prod-image').value.trim(),status:document.getElementById('prod-status').value,description
+      const data={id:id||String(Date.now()),name:document.getElementById('prod-name').value.trim(),category:document.getElementById('prod-category').value,price:Number(document.getElementById('prod-price').value),image:document.getElementById('prod-image').value.trim(),status:document.getElementById('prod-status').value,description:document.getElementById('prod-description').value.trim()};
+      if(!data.name||!data.price)return toast('Preencha nome e preço');
+      if(id){const i=products.findIndex(p=>p.id===id);if(i>-1)products[i]=data;}else products.push(data);
+      saveProducts();
+      e.target.reset();
+      document.getElementById('prod-id').value='';
+      renderAdmin();
+      renderProducts();
+    });
+    function saveProducts(){localStorage.setItem('agcell-products',JSON.stringify(products));toast('Produtos atualizados');}
+    function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.remove('opacity-0');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>el.classList.add('opacity-0'),2500);}
+    renderCategories();
+    renderProducts();
+    updateCart();
+  </script>
+</body>
+</html>
