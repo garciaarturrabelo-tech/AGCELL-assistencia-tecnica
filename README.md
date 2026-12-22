@@ -75,6 +75,54 @@ alter table public.products
 
 Depois, edite cada produto pelo painel para preencher a quantidade e as opções disponíveis. Separe cores e modelos por vírgula. Os clientes abrem a página de detalhes clicando no produto; a cor e o modelo escolhidos seguem no pedido do WhatsApp.
 
+### Personalizar os textos e a aparência da página de detalhes
+
+Execute este SQL uma vez no **SQL Editor** para criar as configurações compartilhadas do site. A leitura é pública e somente usuários autenticados podem alterá-las:
+
+```sql
+create table if not exists public.site_settings (
+  id text primary key,
+  detail_intro text not null default 'Detalhes do produto',
+  back_button_text text not null default 'Voltar aos produtos',
+  description_empty text not null default 'Descrição não informada.',
+  stock_text text not null default 'Quantidade em estoque: {count}',
+  colors_title text not null default 'Cores disponíveis',
+  models_title text not null default 'Modelos compatíveis',
+  options_empty text not null default 'Consulte disponibilidade.',
+  color_label text not null default 'Cor',
+  color_prompt text not null default 'Selecione uma cor',
+  model_label text not null default 'Modelo do aparelho',
+  model_prompt text not null default 'Selecione o modelo',
+  add_text text not null default 'Adicionar ao carrinho',
+  unavailable_text text not null default 'Indisponível',
+  order_text text not null default 'Disponível sob encomenda',
+  page_color text not null default '#f8fafc',
+  card_color text not null default '#ffffff',
+  accent_color text not null default '#2563eb',
+  show_stock boolean not null default true,
+  show_colors boolean not null default true,
+  show_models boolean not null default true
+);
+
+alter table public.site_settings enable row level security;
+grant select on public.site_settings to anon, authenticated;
+grant insert, update, delete on public.site_settings to authenticated;
+
+drop policy if exists site_settings_public_read on public.site_settings;
+create policy site_settings_public_read on public.site_settings
+  for select to anon, authenticated using (true);
+
+drop policy if exists site_settings_authenticated_manage on public.site_settings;
+create policy site_settings_authenticated_manage on public.site_settings
+  for all to authenticated using (true) with check (true);
+
+insert into public.site_settings (id)
+values ('default')
+on conflict (id) do nothing;
+```
+
+Depois, abra **Área do Lojista → Personalizar página de detalhes** para alterar os textos, escolher cores e mostrar ou ocultar disponibilidade, cores e modelos.
+
 ## Upload de imagens pelo painel
 
 No Supabase:
