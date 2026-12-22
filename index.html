@@ -75,24 +75,53 @@
   <div id="admin-modal" class="fixed inset-0 z-50 hidden">
     <div class="absolute inset-0 bg-slate-950/70" onclick="toggleAdmin()"></div>
     <div class="absolute inset-4 mx-auto max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-2xl sm:inset-10">
-      <div class="sticky top-0 flex items-center justify-between bg-slate-900 px-5 py-4 text-white"><h2 class="font-bold"><i class="fa-solid fa-gear mr-2 text-blue-400"></i>Painel Administrativo</h2><button onclick="toggleAdmin()" class="h-9 w-9 rounded-xl bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div>
-      <form id="product-form" class="grid gap-4 p-5 md:grid-cols-12">
-        <input type="hidden" id="prod-id">
-        <input id="prod-name" class="rounded-xl border px-3 py-2 text-sm md:col-span-5" placeholder="Nome do produto *" required>
-        <select id="prod-category" class="rounded-xl border px-3 py-2 text-sm md:col-span-4"><option>Carregadores</option><option>Acessórios</option><option>Capas/Películas</option><option>Áudio</option><option>Smart/Segurança</option><option>Serviços de Manutenção</option></select>
-        <input id="prod-price" type="number" step="0.01" min="0" class="rounded-xl border px-3 py-2 text-sm md:col-span-3" placeholder="Preço *" required>
-        <input id="prod-image" type="url" class="rounded-xl border px-3 py-2 text-sm md:col-span-8" placeholder="URL da imagem">
-        <select id="prod-status" class="rounded-xl border px-3 py-2 text-sm md:col-span-4"><option>Em estoque</option><option>Sob encomenda</option></select>
-        <input id="prod-description" class="rounded-xl border px-3 py-2 text-sm md:col-span-12" placeholder="Descrição curta">
-        <div class="md:col-span-12"><button class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white"><i class="fa-solid fa-save mr-2"></i>Salvar Produto</button></div>
-      </form>
-      <div id="admin-products" class="grid gap-3 px-5 pb-5"></div>
+      <div id="admin-login" class="p-6 sm:p-8">
+        <div class="mb-5 flex items-center justify-between">
+          <h2 class="font-bold"><i class="fa-solid fa-lock mr-2 text-blue-600"></i>Login do Lojista</h2>
+          <button onclick="toggleAdmin()" class="h-9 w-9 rounded-xl bg-slate-100" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="admin-login-form" class="mx-auto grid max-w-md gap-4">
+          <label class="grid gap-1 text-sm font-medium">E-mail
+            <input id="admin-email" type="email" autocomplete="username" required class="rounded-xl border px-3 py-2.5 font-normal">
+          </label>
+          <label class="grid gap-1 text-sm font-medium">Senha
+            <input id="admin-password" type="password" autocomplete="current-password" required class="rounded-xl border px-3 py-2.5 font-normal">
+          </label>
+          <p id="admin-login-error" class="hidden text-sm text-red-600" role="alert"></p>
+          <button class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700">Entrar</button>
+        </form>
+      </div>
+      <div id="admin-content" class="hidden">
+        <div class="sticky top-0 flex items-center justify-between bg-slate-900 px-5 py-4 text-white">
+          <h2 class="font-bold"><i class="fa-solid fa-gear mr-2 text-blue-400"></i>Painel Administrativo</h2>
+          <div class="flex items-center gap-2">
+            <button onclick="signOutAdmin()" class="rounded-xl bg-slate-800 px-3 py-2 text-xs hover:bg-slate-700">Sair</button>
+            <button onclick="toggleAdmin()" class="h-9 w-9 rounded-xl bg-slate-800" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+        <form id="product-form" class="grid gap-4 p-5 md:grid-cols-12">
+          <input type="hidden" id="prod-id">
+          <input id="prod-name" class="rounded-xl border px-3 py-2 text-sm md:col-span-5" placeholder="Nome do produto *" required>
+          <select id="prod-category" class="rounded-xl border px-3 py-2 text-sm md:col-span-4"><option>Carregadores</option><option>Acessórios</option><option>Capas/Películas</option><option>Áudio</option><option>Smart/Segurança</option><option>Serviços de Manutenção</option></select>
+          <input id="prod-price" type="number" step="0.01" min="0" class="rounded-xl border px-3 py-2 text-sm md:col-span-3" placeholder="Preço *" required>
+          <input id="prod-image" type="url" class="rounded-xl border px-3 py-2 text-sm md:col-span-8" placeholder="URL da imagem">
+          <select id="prod-status" class="rounded-xl border px-3 py-2 text-sm md:col-span-4"><option>Em estoque</option><option>Sob encomenda</option></select>
+          <input id="prod-description" class="rounded-xl border px-3 py-2 text-sm md:col-span-12" placeholder="Descrição curta">
+          <div class="md:col-span-12"><button class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white"><i class="fa-solid fa-save mr-2"></i>Salvar Produto</button></div>
+        </form>
+        <div id="admin-products" class="grid gap-3 px-5 pb-5"></div>
+      </div>
     </div>
   </div>
 
   <div id="toast" class="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-medium text-white opacity-0 transition"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const supabaseClient = window.supabase.createClient(
+      'https://qihcyoojkgorxeivdrts.supabase.co',
+      'sb_publishable_fLbzb6iQjZ8vCT-4JSb6zw_G0tMVzGj'
+    );
     const categories = ['Todos','Carregadores','Acessórios','Capas/Películas','Áudio','Smart/Segurança','Serviços de Manutenção'];
     const defaults = [
       {id:'1',name:'Carregador Turbo 25W USB-C',category:'Carregadores',price:59.90,description:'Carregamento rápido e seguro.',image:'',status:'Em estoque'},
@@ -103,7 +132,7 @@
       {id:'6',name:'Troca de Tela / Manutenção',category:'Serviços de Manutenção',price:150,description:'Substituição de display com garantia.',image:'',status:'Em estoque'}
     ];
     let products = JSON.parse(localStorage.getItem('agcell-products') || 'null') || defaults;
-    let cart = [], selected = 'Todos';
+    let cart = [], selected = 'Todos', adminSession = null;
 
     const money = value => Number(value).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
     const placeholder = name => `https://placehold.co/400x300/1e293b/ffffff?text=${encodeURIComponent(name.substring(0,18))}`;
@@ -149,14 +178,74 @@
       if(document.getElementById('notes').value.trim())msg+=`\nObservações: ${document.getElementById('notes').value.trim()}`;
       window.open(`https://wa.me/5591984391055?text=${encodeURIComponent(msg)}`,'_blank');
     }
-    function toggleAdmin(){document.getElementById('admin-modal').classList.toggle('hidden');renderAdmin();}
+    function setAdminSession(session){
+      adminSession=session;
+      document.getElementById('admin-login').classList.toggle('hidden',Boolean(session));
+      document.getElementById('admin-content').classList.toggle('hidden',!session);
+      if(session)renderAdmin();
+    }
+    async function toggleAdmin(){
+      const modal=document.getElementById('admin-modal');
+      if(!modal.classList.contains('hidden')){modal.classList.add('hidden');return;}
+      modal.classList.remove('hidden');
+      try{
+        const {data,error}=await supabaseClient.auth.getSession();
+        if(error)throw error;
+        if(data.session){
+          const {data:userData,error:userError}=await supabaseClient.auth.getUser();
+          if(userError)throw userError;
+          setAdminSession(userData.user?data.session:null);
+        }else setAdminSession(null);
+      }catch(error){
+        modal.classList.add('hidden');
+        toast('Não foi possível verificar o login. Tente novamente.');
+        console.error('Falha ao verificar sessão do lojista:',error);
+      }
+    }
+    document.getElementById('admin-login-form').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const errorElement=document.getElementById('admin-login-error');
+      const button=event.currentTarget.querySelector('button[type="submit"],button:not([type])');
+      errorElement.classList.add('hidden');
+      button.disabled=true;
+      button.textContent='Entrando...';
+      try{
+        const {data,error}=await supabaseClient.auth.signInWithPassword({
+          email:document.getElementById('admin-email').value.trim(),
+          password:document.getElementById('admin-password').value
+        });
+        if(error)throw error;
+        setAdminSession(data.session);
+        event.currentTarget.reset();
+      }catch(error){
+        errorElement.textContent='E-mail ou senha inválidos. Confira os dados e tente novamente.';
+        errorElement.classList.remove('hidden');
+        console.error('Falha no login do lojista:',error);
+      }finally{
+        button.disabled=false;
+        button.textContent='Entrar';
+      }
+    });
+    async function signOutAdmin(){
+      try{
+        const {error}=await supabaseClient.auth.signOut();
+        if(error)throw error;
+        setAdminSession(null);
+      }catch(error){
+        toast('Não foi possível sair. Tente novamente.');
+        console.error('Falha ao encerrar sessão do lojista:',error);
+      }
+    }
+    supabaseClient.auth.onAuthStateChange((_event,session)=>setAdminSession(session));
     function renderAdmin(){
+      if(!adminSession)return;
       document.getElementById('admin-products').innerHTML=products.map(p=>`<div class="flex items-center gap-3 rounded-xl border p-3"><img src="${p.image||placeholder(p.name)}" class="h-12 w-12 rounded-lg object-cover"><div class="flex-1"><p class="text-sm font-bold">${p.name}</p><p class="text-xs text-slate-500">${p.category} • ${money(p.price)}</p></div><button onclick="editProduct('${p.id}')" class="rounded-lg p-2 text-blue-600"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct('${p.id}')" class="rounded-lg p-2 text-red-500"><i class="fa-solid fa-trash"></i></button></div>`).join('');
     }
-    function editProduct(id){const p=products.find(x=>x.id===id);document.getElementById('prod-id').value=p.id;document.getElementById('prod-name').value=p.name;document.getElementById('prod-category').value=p.category;document.getElementById('prod-price').value=p.price;document.getElementById('prod-image').value=p.image||'';document.getElementById('prod-status').value=p.status;document.getElementById('prod-description').value=p.description||'';}
-    function deleteProduct(id){if(!confirm('Excluir este produto?'))return;products=products.filter(p=>p.id!==id);saveProducts();renderAdmin();renderProducts();}
+    function editProduct(id){if(!adminSession)return;const p=products.find(x=>x.id===id);if(!p)return;document.getElementById('prod-id').value=p.id;document.getElementById('prod-name').value=p.name;document.getElementById('prod-category').value=p.category;document.getElementById('prod-price').value=p.price;document.getElementById('prod-image').value=p.image||'';document.getElementById('prod-status').value=p.status;document.getElementById('prod-description').value=p.description||'';}
+    function deleteProduct(id){if(!adminSession)return;if(!confirm('Excluir este produto?'))return;products=products.filter(p=>p.id!==id);saveProducts();renderAdmin();renderProducts();}
     document.getElementById('product-form').addEventListener('submit',e=>{
       e.preventDefault();
+      if(!adminSession)return toast('Faça login para alterar os produtos');
       const id=document.getElementById('prod-id').value;
       const data={id:id||String(Date.now()),name:document.getElementById('prod-name').value.trim(),category:document.getElementById('prod-category').value,price:Number(document.getElementById('prod-price').value),image:document.getElementById('prod-image').value.trim(),status:document.getElementById('prod-status').value,description:document.getElementById('prod-description').value.trim()};
       if(!data.name||!data.price)return toast('Preencha nome e preço');
