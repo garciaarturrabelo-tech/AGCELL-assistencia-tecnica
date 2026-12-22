@@ -31,7 +31,10 @@ create table if not exists public.products (
   price numeric(10, 2) not null check (price >= 0),
   description text not null default '',
   image text not null default '',
-  status text not null default 'Em estoque'
+  status text not null default 'Em estoque',
+  stock_quantity integer not null default 0 check (stock_quantity >= 0),
+  colors text[] not null default '{}',
+  models text[] not null default '{}'
 );
 
 alter table public.products enable row level security;
@@ -58,6 +61,19 @@ on conflict (id) do nothing;
 ```
 
 Os produtos que já estavam no `localStorage` de um navegador não são transferidos automaticamente; após configurar a tabela, confira o catálogo e ajuste os dados pelo painel. A chave Publishable usada no site é destinada ao navegador. Não coloque uma chave `service_role` no código.
+
+### Atualizar uma tabela de produtos existente
+
+Se a tabela `products` já foi criada anteriormente, execute este SQL uma vez no **SQL Editor** do Supabase para adicionar quantidade, cores e modelos sem apagar os produtos:
+
+```sql
+alter table public.products
+  add column if not exists stock_quantity integer not null default 0 check (stock_quantity >= 0),
+  add column if not exists colors text[] not null default '{}',
+  add column if not exists models text[] not null default '{}';
+```
+
+Depois, edite cada produto pelo painel para preencher a quantidade e as opções disponíveis. Separe cores e modelos por vírgula. Os clientes abrem a página de detalhes clicando no produto; a cor e o modelo escolhidos seguem no pedido do WhatsApp.
 
 ## Upload de imagens pelo painel
 
