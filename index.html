@@ -147,7 +147,7 @@
       if(delivery==='Entrega')msg+=`\nEndereço: ${address}`;
       msg+=`\nPagamento: ${document.getElementById('payment').value}`;
       if(document.getElementById('notes').value.trim())msg+=`\nObservações: ${document.getElementById('notes').value.trim()}`;
-      window.open(`https://wa.me/5591988887777?text=${encodeURIComponent(msg)}`,'_blank');
+      window.open(`https://wa.me/5591984391055?text=${encodeURIComponent(msg)}`,'_blank');
     }
     function toggleAdmin(){document.getElementById('admin-modal').classList.toggle('hidden');renderAdmin();}
     function renderAdmin(){
@@ -158,13 +158,4 @@
     document.getElementById('product-form').addEventListener('submit',e=>{
       e.preventDefault();
       const id=document.getElementById('prod-id').value;
-      const data={id:id||String(Date.now()),name:document.getElementById('prod-name').value.trim(),category:document.getElementById('prod-category').value,price:Number(document.getElementById('prod-price').value),image:document.getElementById('prod-image').value.trim(),status:document.getElementById('prod-status').value,description:document.getElementById('prod-description').value.trim()};
-      if(id){products=products.map(p=>p.id===id?data:p);}else products.push(data);
-      e.target.reset();saveProducts();renderAdmin();renderProducts();toast('Produto salvo');
-    });
-    function saveProducts(){localStorage.setItem('agcell-products',JSON.stringify(products));}
-    function toast(message){const t=document.getElementById('toast');t.textContent=message;t.classList.remove('opacity-0');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.add('opacity-0'),2500);}
-    renderCategories();renderProducts();updateCart();
-  </script>
-</body>
-</html>
+      const data={id:id||String(Date.now()),name:document.getElementById('prod-name').value.trim(),category:document.getElementById('prod-category').value,price:Number(document.getElementById('prod-price').value),image:document.getElementById('prod-image').value.trim(),status:document.getElementById('prod-status').value,description
